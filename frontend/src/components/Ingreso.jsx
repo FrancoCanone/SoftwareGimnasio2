@@ -3,6 +3,7 @@ import { buscarClientePorDni } from '../api/clientes'
 import { registrarAsistencia, obtenerVisitasDeCliente } from '../api/asistencias'
 import { obtenerUltimoPagoCliente } from '../api/pagos'
 import { marcarIngresoActivo, marcarIngresoCerrado } from '../api/sistema'
+import { esTemporadaNavidad, LucesNavidad, NieveNavidad, BarraPapaNoel } from './Navidad'
 import './Ingreso.css'
 
 const SEGUNDOS_CIERRE = 6
@@ -58,6 +59,7 @@ function Ingreso() {
   const diaSemana = fechaHoy.toLocaleDateString('es-AR', { weekday: 'long' })
   const fechaCorta = fechaHoy.toLocaleDateString('es-AR')
   const fechaCompleta = `${diaSemana} ${fechaCorta}`.toUpperCase()
+  const navidad = esTemporadaNavidad(fechaHoy)
 
   useEffect(() => {
     enfocarInput()
@@ -216,7 +218,7 @@ function Ingreso() {
 
   return (
     <div
-        className="ingreso-pantalla"
+        className={`ingreso-pantalla${navidad ? ' ingreso-navidad' : ''}`}
         onDoubleClick={alternarPantallaCompleta}
         onClick={() => { if (!resultado) enfocarInput() }}>
           
@@ -225,11 +227,14 @@ function Ingreso() {
         <span>{horaActual}</span>
       </div>
 
+      {navidad && <NieveNavidad />}
+      {navidad && !resultado && <LucesNavidad />}
+
       
       {!resultado && (
         <form className="ingreso-form" onSubmit={manejarEnvio}>
           <img src="/LOGO-PNG2.jpg" alt="Imagen Gimnasio" className="ingreso-icono" />
-          <p>Escribí tu DNI</p>
+          {!navidad && <p>Escribí tu DNI</p>}
           <input
             ref={inputRef}
             type="text"
@@ -246,7 +251,9 @@ function Ingreso() {
       {resultado && (
         <div className="ingreso-card">
           <div className={`ingreso-banner ${resultado.permitido ? 'ingreso-banner-aceptado' : 'ingreso-banner-rechazado'}`}>
+            {navidad && <span className="navidad-estrella navidad-estrella-izq" aria-hidden="true">✦</span>}
             Bienvenido
+            {navidad && <span className="navidad-estrella navidad-estrella-der" aria-hidden="true">✦</span>}
           </div>
 
           <div className="ingreso-datos">
@@ -272,6 +279,8 @@ function Ingreso() {
           <p className="ingreso-mensaje">{resultado.mensajeEstado}</p>
 
           <p className="ingreso-contador">Esta ventana se cierra en: {segundosRestantes}s</p>
+
+          {navidad && <BarraPapaNoel segundos={SEGUNDOS_CIERRE} />}
         </div>
       )}
     </div>
