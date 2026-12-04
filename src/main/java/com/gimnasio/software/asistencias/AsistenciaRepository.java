@@ -8,13 +8,9 @@ import java.util.List;
 
 public interface AsistenciaRepository extends JpaRepository<Asistencia, Long> {
 
-    List<Asistencia> findByClienteIdOrderByFechaHoraDesc(Long clienteId);
     List<Asistencia> findByFechaHoraBetweenOrderByFechaHoraDesc(LocalDateTime inicio, LocalDateTime fin);
 
     void deleteByClienteId(Long clienteId);
-
-    @Query(value = "SELECT COUNT(*) FROM (SELECT DISTINCT cliente_id, DATE(fecha_hora) AS dia FROM asistencias) AS t", nativeQuery = true)
-    long contarVisitasTotalesHistorico();
 
     // Asistencias de un cliente = dias distintos en los que tuvo al menos un ingreso ACEPTADO.
     // Es la misma regla en el panel, en la pantalla de ingreso y en el detalle del cliente.
@@ -26,7 +22,7 @@ public interface AsistenciaRepository extends JpaRepository<Asistencia, Long> {
             "WHERE estado = 'ACEPTADO' AND cliente_id = :clienteId", nativeQuery = true)
     long contarVisitasDeCliente(@Param("clienteId") Long clienteId);
 
-        @Query(value = "SELECT mes, COUNT(*) AS total FROM (" +
+    @Query(value = "SELECT mes, COUNT(*) AS total FROM (" +
             "  SELECT DATE_FORMAT(fecha_hora, '%Y-%m') AS mes, cliente_id, DATE(fecha_hora) AS dia " +
             "  FROM asistencias WHERE estado = 'ACEPTADO' AND fecha_hora >= :desde " +
             "  GROUP BY mes, cliente_id, dia" +

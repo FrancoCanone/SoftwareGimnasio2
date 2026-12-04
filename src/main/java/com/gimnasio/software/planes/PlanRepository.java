@@ -8,7 +8,5 @@ public interface PlanRepository extends JpaRepository<Plan, Long> {
 
     List<Plan> findByActivoTrue();
 
-    List<Plan> findByNombreContainingIgnoreCase(String nombre);
-
     Optional<Plan> findByNombre(String nombre);
 }

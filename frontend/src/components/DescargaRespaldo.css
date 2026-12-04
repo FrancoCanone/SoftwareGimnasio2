@@ -1,0 +1,114 @@
+.descarga-fondo {
+  position: fixed;
+  inset: 0;
+  /* por encima del aviso de actualizacion (300), para que la ventana quede al frente de todo */
+  z-index: 320;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(14, 23, 18, 0.5);
+  backdrop-filter: blur(3px);
+}
+
+.descarga-ventana {
+  width: 100%;
+  max-width: 440px;
+  padding: 26px;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  animation: modal-entrada 0.25s var(--ease);
+}
+
+.descarga-ventana h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
+}
+
+.descarga-texto {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.descarga-texto strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 16px;
+  color: var(--text);
+}
+
+.descarga-texto b {
+  color: var(--text);
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.descarga-barra {
+  height: 10px;
+  margin: 14px 0 22px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.descarga-barra-relleno {
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.2s linear;
+}
+
+/* Mientras el programa arma el archivo no se sabe cuanto falta: la barra va y viene */
+.descarga-barra-relleno.indeterminada {
+  width: 35%;
+  animation: descarga-ir-y-venir 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes descarga-ir-y-venir {
+  from {
+    transform: translateX(-10%);
+  }
+  to {
+    transform: translateX(200%);
+  }
+}
+
+.descarga-resultado {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 22px;
+}
+
+.descarga-icono {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.descarga-icono-ok {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.descarga-icono-error {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.descarga-botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}

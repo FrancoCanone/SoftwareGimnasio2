@@ -5,11 +5,21 @@
    ========================================================= */
 .encabezado-movil,
 .barra-inferior,
-.hoja-mas-fondo {
+.hoja-mas-fondo,
+.solo-movil {
   display: none;
 }
 
 @media (max-width: 760px) {
+  /* Textos que cambian entre PC y celular */
+  .solo-movil {
+    display: inline;
+  }
+
+  .solo-pc {
+    display: none;
+  }
+
   /* ---------- Estructura ---------- */
   .sidebar {
     display: none;
@@ -215,9 +225,11 @@
     display: none;
   }
 
+  /* Cada fila es una tarjeta con una grilla fija de 2 columnas: todas las tarjetas quedan iguales
+     sin importar lo largo que sea cada nombre o dato */
   .tabla-panel tr {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px 14px;
     padding: 12px 14px;
     margin-bottom: 8px;
@@ -230,21 +242,26 @@
     margin-bottom: 0;
   }
 
-  .tabla-panel td,
+  /* Al pasar el dedo o el mouse solo se saca el resaltado de la PC.
+     Va aparte: si estuviera junto con la regla de abajo, le ganaria a la fila de botones y los achicaria */
   .tabla-panel tbody tr:hover td {
+    background: none;
+  }
+
+  .tabla-panel td {
     display: block;
-    flex: 1 1 40%;
     min-width: 0;
     padding: 0;
     border: 0;
     background: none;
     font-size: 14px;
+    overflow-wrap: anywhere;
   }
 
-  /* Si la tarjeta tiene justo tres datos (ej. Hora, Estado, Asistencias), van en una sola fila */
-  .tabla-panel tr:has(> td:nth-child(4):last-child) td:not(:first-child),
-  .tabla-panel tr:has(> td.planes-acciones:nth-child(5)) td:not(:first-child):not(.planes-acciones) {
-    flex-basis: 26%;
+  /* Si la tarjeta tiene justo tres datos (ej. Hora, Estado, Asistencias o Precio, Duracion, Estado), van en una sola fila */
+  .tabla-panel tr:has(> td:nth-child(4):last-child),
+  .tabla-panel tr:has(> td.planes-acciones:nth-child(5):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   /* Titulo chico arriba de cada dato, sacado del encabezado de la columna */
@@ -259,16 +276,16 @@
     color: var(--text-3);
   }
 
-  /* La primera columna es el titulo de la tarjeta */
+  /* La primera columna es el titulo de la tarjeta y ocupa todo el ancho */
   .tabla-panel td:first-child {
-    flex-basis: 100%;
+    grid-column: 1 / -1;
     font-size: 15px;
     font-weight: 600;
   }
 
-  /* Botones Ver / Editar / Eliminar: fila propia y faciles de tocar */
+  /* Botones Ver / Editar / Eliminar: fila propia, todo el ancho y faciles de tocar */
   .tabla-panel td.planes-acciones {
-    flex-basis: 100%;
+    grid-column: 1 / -1;
     display: flex;
     gap: 8px;
     text-align: left;
@@ -283,26 +300,19 @@
     background: var(--surface);
   }
 
-  /* Ver clientes: nombre y apellido juntos como titulo */
-  .clientes-lista > .planes-tabla-contenedor .tabla-panel td:first-child {
-    flex: 0 0 auto;
-  }
-
+  /* Ver clientes: el titulo ya muestra nombre y apellido juntos, la columna Apellido sobra */
   .clientes-lista > .planes-tabla-contenedor .tabla-panel td:nth-child(2) {
-    flex: 1 1 50%;
-    margin-left: -10px;
-    font-size: 15px;
-    font-weight: 600;
+    display: none;
   }
 
-  .clientes-lista > .planes-tabla-contenedor .tabla-panel td:nth-child(2)::before {
-    content: none;
+  /* Estadisticas: puesto, nombre y asistencias en una sola fila */
+  .panel-ancho .tabla-panel tr {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
   }
 
-  /* Estadisticas: el puesto del ranking al lado del nombre */
   .panel-ancho .tabla-panel td:first-child {
-    flex: 0 0 auto;
-    width: auto;
+    grid-column: auto;
   }
 
   .panel-ancho .tabla-panel td:first-child::before {
@@ -310,7 +320,6 @@
   }
 
   .panel-ancho .tabla-panel td:nth-child(2) {
-    flex: 1 1 50%;
     font-size: 15px;
     font-weight: 600;
   }
@@ -319,11 +328,20 @@
     content: none;
   }
 
-  /* ---------- Buscador y botones de Ver clientes ---------- */
+  /* ---------- Buscador y botones de Ver clientes ----------
+     El buscador ocupa toda la fila y abajo van los tres botones del mismo ancho */
+  .clientes-lista-buscador {
+    flex-basis: 100%;
+  }
+
   .clientes-lista-toolbar > .planes-boton-secundario {
     flex: 1 1 0;
+    min-width: 0;
+    padding-left: 8px;
+    padding-right: 8px;
     white-space: normal;
     text-align: center;
+    justify-content: center;
   }
 
   /* ---------- Ventanas: suben desde abajo ---------- */

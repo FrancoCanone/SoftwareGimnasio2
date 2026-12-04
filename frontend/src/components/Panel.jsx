@@ -2,21 +2,12 @@ import { useEffect, useState } from 'react'
 import { listarAsistenciasHoy } from '../api/asistencias'
 import { listarCuotasVencidas, listarEstadosDeClientes } from '../api/pagos'
 import Icono from './Icono'
+import { formatearFecha } from '../lib/fechas'
 import './Panel.css'
 
 function formatearHora(fechaHoraIso) {
   const fecha = new Date(fechaHoraIso)
   return fecha.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
-}
-
-function formatearFecha(fechaIso) {
-  const [año, mes, dia] = fechaIso.split('-')
-  return `${dia}/${mes}/${año}`
-}
-
-function formatearObservacion(observacion) {
-  if (!observacion) return ''
-  return observacion.replace(/(\d{4})-(\d{2})-(\d{2})/, (coincidencia, año, mes, dia) => `${dia}/${mes}/${año}`)
 }
 
 function Panel() {

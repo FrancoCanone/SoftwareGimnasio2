@@ -2,20 +2,24 @@ import { useState } from 'react'
 import { crearCliente, actualizarCliente } from '../api/clientes'
 import CampoFecha from './CampoFecha'
 import './ClienteForm.css'
+import { fechaHoyIso } from '../lib/fechas'
 
-const VALORES_INICIALES = {
-  nombre: '',
-  apellido: '',
-  dni: '',
-  celular: '',
-  direccion: '',
-  ocupacion: '',
-  actividadPrevia: '',
-  observaciones: '',
-  peso: '',
-  altura: '',
-  fechaNacimiento: '',
-  fechaIngreso: new Date().toISOString().slice(0, 10),
+
+function valoresIniciales() {
+  return {
+    nombre: '',
+    apellido: '',
+    dni: '',
+    celular: '',
+    direccion: '',
+    ocupacion: '',
+    actividadPrevia: '',
+    observaciones: '',
+    peso: '',
+    altura: '',
+    fechaNacimiento: '',
+    fechaIngreso: fechaHoyIso(),
+  }
 }
 
 function mapearClienteAValores(cliente) {
@@ -39,7 +43,7 @@ function ClienteForm({ clienteEditar = null, onGuardado = () => {} }) {
   const esEdicion = Boolean(clienteEditar)
 
   const [valores, setValores] = useState(
-    esEdicion ? mapearClienteAValores(clienteEditar) : VALORES_INICIALES
+    esEdicion ? mapearClienteAValores(clienteEditar) : valoresIniciales()
   )
   const [erroresPorCampo, setErroresPorCampo] = useState({})
   const [errorGeneral, setErrorGeneral] = useState('')
@@ -70,7 +74,7 @@ function ClienteForm({ clienteEditar = null, onGuardado = () => {} }) {
       } else {
         await crearCliente(datosParaEnviar)
         setMensajeExito('Cliente registrado correctamente.')
-        setValores(VALORES_INICIALES)
+        setValores(valoresIniciales())
       }
     } catch (error) {
       if (error.erroresPorCampo) {

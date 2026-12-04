@@ -34,22 +34,6 @@ public class AsistenciaController {
         this.controlMolineteService = controlMolineteService;
     }
 
-    @GetMapping("/total-historico")
-    public Map<String, Long> totalHistorico() {
-        long total = asistenciaRepository.contarVisitasTotalesHistorico();
-        return Map.of("total", total);
-    }
-
-    @GetMapping
-    public List<Asistencia> listar() {
-        return asistenciaRepository.findAll();
-    }
-
-    @GetMapping("/cliente/{clienteId}")
-    public List<Asistencia> listarPorCliente(@PathVariable Long clienteId) {
-        return asistenciaRepository.findByClienteIdOrderByFechaHoraDesc(clienteId);
-    }
-
     @GetMapping("/cliente/{clienteId}/visitas")
     public Map<String, Long> visitasDeCliente(@PathVariable Long clienteId) {
         return Map.of("visitas", asistenciaRepository.contarVisitasDeCliente(clienteId));

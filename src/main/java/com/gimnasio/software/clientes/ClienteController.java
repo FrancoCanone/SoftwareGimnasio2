@@ -19,11 +19,6 @@ public class ClienteController {
         return clienteService.listar();
     }
 
-    @GetMapping("/{id}")
-    public Cliente buscarPorId(@PathVariable Long id) {
-        return clienteService.buscarPorId(id);
-    }
-
     @GetMapping("/{id}/detalle")
     public ClienteDetalleResponse detalle(@PathVariable Long id) {
         return clienteService.obtenerDetalle(id);

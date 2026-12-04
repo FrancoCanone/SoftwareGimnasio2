@@ -1,35 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { listarClientes, obtenerDetalleCliente, eliminarCliente } from '../api/clientes'
 import { importarRespaldo } from '../api/respaldo'
-import { actualizarPago, eliminarPago, listarEstadosDeClientes } from '../api/pagos'
-import { listarPlanesActivos } from '../api/planes'
+import { eliminarPago, listarEstadosDeClientes } from '../api/pagos'
 import ClienteForm from './ClienteForm'
+import DescargaRespaldo from './DescargaRespaldo'
+import DetalleCliente from './DetalleCliente'
+import EditarPago from './EditarPago'
 import Icono from './Icono'
 import CampoFecha from './CampoFecha'
 import { confirmar } from '../lib/confirmar'
 import { notificarExito } from '../lib/toasts'
+import { calcularEdad, formatearFecha } from '../lib/fechas'
 import './ClientesLista.css'
-
-function calcularEdad(fechaNacimientoIso) {
-  if (!fechaNacimientoIso) return '-'
-  const [año, mes, dia] = fechaNacimientoIso.split('-').map(Number)
-  const nacimiento = new Date(año, mes - 1, dia)
-  const hoy = new Date()
-  let edad = hoy.getFullYear() - nacimiento.getFullYear()
-
-  const noCumplioAunEsteaño =
-    hoy.getMonth() < nacimiento.getMonth() ||
-    (hoy.getMonth() === nacimiento.getMonth() && hoy.getDate() < nacimiento.getDate())
-
-  if (noCumplioAunEsteaño) edad--
-  return edad
-}
-
-function formatearFecha(fechaIso) {
-  if (!fechaIso) return '-'
-  const [año, mes, dia] = fechaIso.split('-')
-  return `${dia}/${mes}/${año}`
-}
 
 const FILTROS_VACIOS = {
   estado: '',
@@ -66,14 +48,11 @@ function ClientesLista() {
   const [cargandoDetalle, setCargandoDetalle] = useState(false)
   const [clienteEditando, setClienteEditando] = useState(null)
 
-  const [planesActivos, setPlanesActivos] = useState([])
   const [pagoEditando, setPagoEditando] = useState(null)
-  const [formPago, setFormPago] = useState({ planId: '', monto: '', metodoPago: '', fechaPago: '', observaciones: '' })
-  const [guardandoPago, setGuardandoPago] = useState(false)
-  const [errorPago, setErrorPago] = useState('')
 
   const inputArchivoRef = useRef(null)
   const [importando, setImportando] = useState(false)
+  const [descargando, setDescargando] = useState(false)
 
   useEffect(() => {
     cargarClientes()
@@ -157,7 +136,7 @@ function ClientesLista() {
     }
   }
 
-    function cerrarDetalle() {
+  function cerrarDetalle() {
     setDetalle(null)
   }
 
@@ -167,53 +146,10 @@ function ClientesLista() {
     setDetalle(datos)
   }
 
-  async function abrirEdicionPago(pago) {
-    setErrorPago('')
-    setPagoEditando(pago)
-    setFormPago({
-      planId: pago.plan.id,
-      monto: pago.monto,
-      metodoPago: pago.metodoPago,
-      fechaPago: pago.fechaPago,
-      observaciones: pago.observaciones || '',
-    })
-
-    if (planesActivos.length === 0) {
-      try {
-        const lista = await listarPlanesActivos()
-        setPlanesActivos(lista)
-      } catch (err) {
-        setErrorPago(err.message)
-      }
-    }
-  }
-
-  function cerrarEdicionPago() {
+  // Despues de guardar un pago editado: se cierra la ventana y se actualizan el detalle y los estados
+  async function manejarPagoGuardado() {
     setPagoEditando(null)
-  }
-
-  async function guardarEdicionPago(evento) {
-    evento.preventDefault()
-    setGuardandoPago(true)
-    setErrorPago('')
-
-    try {
-      await actualizarPago(pagoEditando.id, {
-        clienteId: detalle.cliente.id,
-        planId: Number(formPago.planId),
-        monto: Number(formPago.monto),
-        metodoPago: formPago.metodoPago,
-        fechaPago: formPago.fechaPago,
-        observaciones: formPago.observaciones,
-      })
-      notificarExito('Pago actualizado')
-      setPagoEditando(null)
-      await Promise.all([recargarDetalle(), cargarEstados()])
-    } catch (err) {
-      setErrorPago(err.message)
-    } finally {
-      setGuardandoPago(false)
-    }
+    await Promise.all([recargarDetalle(), cargarEstados()])
   }
 
   async function manejarEliminarPago(pago) {
@@ -361,9 +297,12 @@ function ClientesLista() {
             )}
           </button>
 
-          <a href="/api/respaldo/descargar" className="planes-boton-secundario">
-            Descargar BDD completa
-          </a>
+          <button type="button" className="planes-boton-secundario" onClick={() => setDescargando(true)}>
+            <span>
+              Descargar <span className="solo-pc">BDD completa</span>
+              <span className="solo-movil">base</span>
+            </span>
+          </button>
 
           <button
             type="button"
@@ -371,7 +310,11 @@ function ClientesLista() {
             onClick={abrirSelectorArchivo}
             disabled={importando}
           >
-            {importando ? 'Importando...' : 'Cargar base completa'}
+            {importando ? 'Importando...' : (
+              <span>
+                Cargar base <span className="solo-pc">completa</span>
+              </span>
+            )}
           </button>
 
           <input
@@ -487,7 +430,10 @@ function ClientesLista() {
               <tbody>
                 {clientesFiltrados.map((cliente) => (
                   <tr key={cliente.id}>
-                    <td>{cliente.nombre}</td>
+                    <td>
+                      {cliente.nombre}
+                      <span className="solo-movil"> {cliente.apellido}</span>
+                    </td>
                     <td>{cliente.apellido}</td>
                     <td>{cliente.dni}</td>
                     <td>{cliente.celular}</td>
@@ -522,119 +468,16 @@ function ClientesLista() {
       </div>
 
       {(detalle || cargandoDetalle) && (
-        <div className="clientes-lista-overlay" onClick={cerrarDetalle}>
-          <div className="clientes-lista-modal" onClick={(e) => e.stopPropagation()}>
-            {cargandoDetalle && !detalle ? (
-              <p className="panel-cargando">Cargando detalle...</p>
-            ) : (
-              <>
-                <div className="clientes-lista-modal-header">
-                  <h2>
-                    {detalle.cliente.nombre} {detalle.cliente.apellido}
-                  </h2>
-                  <button onClick={cerrarDetalle} className="clientes-lista-cerrar">
-                    ✕
-                  </button>
-                </div>
-
-                <div className="clientes-lista-datos">
-                  <div>
-                    <span>DNI</span>
-                    <strong>{detalle.cliente.dni}</strong>
-                  </div>
-                  <div>
-                    <span>Celular</span>
-                    <strong>{detalle.cliente.celular}</strong>
-                  </div>
-                  <div>
-                    <span>Edad</span>
-                    <strong>{calcularEdad(detalle.cliente.fechaNacimiento)}</strong>
-                  </div>
-                  <div>
-                    <span>Dirección</span>
-                    <strong>{detalle.cliente.direccion || '-'}</strong>
-                  </div>
-                  <div>
-                    <span>Ocupación</span>
-                    <strong>{detalle.cliente.ocupacion || '-'}</strong>
-                  </div>
-                  <div>
-                    <span>Actividad previa</span>
-                    <strong>{detalle.cliente.actividadPrevia || '-'}</strong>
-                  </div>
-                  <div>
-                    <span>Peso</span>
-                    <strong>{detalle.cliente.peso ? `${detalle.cliente.peso} kg` : '-'}</strong>
-                  </div>
-                  <div>
-                    <span>Altura</span>
-                    <strong>{detalle.cliente.altura ? `${detalle.cliente.altura} m` : '-'}</strong>
-                  </div>
-                  <div>
-                    <span>Fecha ingreso</span>
-                    <strong>{formatearFecha(detalle.cliente.fechaIngreso)}</strong>
-                  </div>
-                  <div>
-                    <span>Visitas totales</span>
-                    <strong>{detalle.visitasTotales}</strong>
-                  </div>
-                </div>
-
-                {detalle.cliente.observaciones && (
-                  <p className="clientes-lista-observaciones">
-                    <span>Observaciones: </span>
-                    {detalle.cliente.observaciones}
-                  </p>
-                )}
-
-                <h3>Historial de pagos</h3>
-
-                                {detalle.pagos.length === 0 ? (
-                  <p className="panel-vacio">Este cliente todavía no tiene pagos registrados.</p>
-                ) : (
-                  <table className="tabla-panel">
-                    <thead>
-                      <tr>
-                        <th>Fecha pago</th>
-                        <th>Vence</th>
-                        <th>Plan</th>
-                        <th>Monto</th>
-                        <th>Método</th>
-                        <th></th>
-                      </tr>
-                    </thead>
-
-                    <tbody>
-                      {detalle.pagos.map((pago) => (
-                        <tr key={pago.id}>
-                          <td>{formatearFecha(pago.fechaPago)}</td>
-                          <td>{formatearFecha(pago.fechaVencimiento)}</td>
-                          <td>{pago.plan.nombre}</td>
-                          <td>${pago.monto}</td>
-                          <td>{pago.metodoPago}</td>
-                          <td className="planes-acciones">
-                            <button onClick={() => abrirEdicionPago(pago)} className="planes-link">
-                              Editar
-                            </button>
-                            <button
-                              onClick={() => manejarEliminarPago(pago)}
-                              className="planes-link planes-link-borrar"
-                            >
-                              Eliminar
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
-              </>
-            )}
-          </div>
-        </div>
+        <DetalleCliente
+          detalle={detalle}
+          cargando={cargandoDetalle}
+          onCerrar={cerrarDetalle}
+          onEditarPago={setPagoEditando}
+          onEliminarPago={manejarEliminarPago}
+        />
       )}
 
-            {clienteEditando && (
+      {clienteEditando && (
         <div className="clientes-lista-overlay" onClick={cerrarEdicion}>
           <div className="clientes-lista-modal" onClick={(e) => e.stopPropagation()}>
             <div className="clientes-lista-modal-header">
@@ -653,78 +496,16 @@ function ClientesLista() {
         </div>
       )}
 
+      {descargando && <DescargaRespaldo onCerrar={() => setDescargando(false)} />}
+
       {pagoEditando && (
-        <div className="clientes-lista-overlay" onClick={cerrarEdicionPago}>
-          <div className="clientes-lista-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="clientes-lista-modal-header">
-              <h2>Editar pago</h2>
-              <button onClick={cerrarEdicionPago} className="clientes-lista-cerrar">
-                ✕
-              </button>
-            </div>
-
-            {errorPago && <p className="planes-alerta">{errorPago}</p>}
-
-            <form className="planes-form" onSubmit={guardarEdicionPago}>
-              <label className="planes-campo">
-                <span>Plan</span>
-                <select
-                  value={formPago.planId}
-                  onChange={(e) => setFormPago({ ...formPago, planId: e.target.value })}
-                  required
-                >
-                  <option value="" disabled>Seleccionar plan...</option>
-                  {planesActivos.map((plan) => (
-                    <option key={plan.id} value={plan.id}>
-                      {plan.nombre} (${plan.precio})
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="planes-campo">
-                <span>Monto</span>
-                <input
-                  type="number"
-                  value={formPago.monto}
-                  onChange={(e) => setFormPago({ ...formPago, monto: e.target.value })}
-                  required
-                />
-              </label>
-
-              <label className="planes-campo">
-                <span>Método de pago</span>
-                <select
-                  value={formPago.metodoPago}
-                  onChange={(e) => setFormPago({ ...formPago, metodoPago: e.target.value })}
-                >
-                  <option value="EFECTIVO">Efectivo</option>
-                  <option value="TRANSFERENCIA">Transferencia</option>
-                  <option value="TARJETA">Tarjeta</option>
-                </select>
-              </label>
-
-              <CampoFecha
-                label="Fecha de pago"
-                value={formPago.fechaPago}
-                onChange={(valor) => setFormPago({ ...formPago, fechaPago: valor })}
-                required
-              />
-
-              <label className="planes-campo">
-                <span>Observaciones</span>
-                <textarea
-                  value={formPago.observaciones}
-                  onChange={(e) => setFormPago({ ...formPago, observaciones: e.target.value })}
-                />
-              </label>
-
-              <button type="submit" className="primary" disabled={guardandoPago}>
-                {guardandoPago ? 'Guardando...' : 'Guardar cambios'}
-              </button>
-            </form>
-          </div>
-        </div>
+        <EditarPago
+          key={pagoEditando.id}
+          pago={pagoEditando}
+          clienteId={detalle.cliente.id}
+          onCerrar={() => setPagoEditando(null)}
+          onGuardado={manejarPagoGuardado}
+        />
       )}
     </div>
   )

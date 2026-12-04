@@ -21,7 +21,3 @@ export function notificarExito(mensaje, duracionMs = 3500) {
 export function notificarError(mensaje, duracionMs = 5000) {
   return notificar(mensaje, 'error', duracionMs)
 }
-
-export function notificarInfo(mensaje, duracionMs = 3500) {
-  return notificar(mensaje, 'info', duracionMs)
-}

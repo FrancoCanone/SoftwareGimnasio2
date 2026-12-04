@@ -1,10 +1,10 @@
 package com.gimnasio.software.actualizacion;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.File;
 import java.net.URI;
@@ -31,7 +31,12 @@ public class ActualizacionService {
     private final HttpClient cliente = HttpClient.newBuilder()
             .followRedirects(HttpClient.Redirect.NORMAL)
             .build();
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final JsonMapper mapper;
+
+    // Usa el lector de JSON que ya trae Spring (el mismo que usa el respaldo)
+    public ActualizacionService(JsonMapper mapper) {
+        this.mapper = mapper;
+    }
 
     @Scheduled(initialDelay = 30000, fixedRate = 3600000)
     public void chequearActualizacion() {
@@ -50,7 +55,7 @@ public class ActualizacionService {
             }
 
             JsonNode json = mapper.readTree(respuesta.body());
-            String tag = json.path("tag_name").asText("").replaceFirst("^v", "");
+            String tag = json.path("tag_name").asString("").replaceFirst("^v", "");
 
             if (tag.isBlank() || !esVersionMasNueva(tag, versionActual)) {
                 versionRemota = null;
@@ -59,9 +64,9 @@ public class ActualizacionService {
 
             String urlDescarga = null;
             for (JsonNode asset : json.path("assets")) {
-                String nombre = asset.path("name").asText("");
+                String nombre = asset.path("name").asString("");
                 if (nombre.toLowerCase().endsWith(".exe")) {
-                    urlDescarga = asset.path("browser_download_url").asText();
+                    urlDescarga = asset.path("browser_download_url").asString();
                     break;
                 }
             }

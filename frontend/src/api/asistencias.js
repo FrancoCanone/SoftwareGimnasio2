@@ -16,21 +16,6 @@ export async function registrarAsistencia(clienteId) {
   return respuesta.json()
 }
 
-export async function obtenerTotalHistorico() {
-  const respuesta = await fetch(`${BASE_URL}/total-historico`)
-  if (!respuesta.ok) {
-    throw new Error('No se pudo obtener el total de asistencias')
-  }
-  return respuesta.json()
-}
-
-export async function obtenerAsistenciasDeCliente(clienteId) {
-  const respuesta = await fetch(`${BASE_URL}/cliente/${clienteId}`)
-  if (!respuesta.ok) {
-    throw new Error('No se pudieron cargar las asistencias del cliente')
-  }
-  return respuesta.json()
-}
 export async function obtenerVisitasDeCliente(clienteId) {
   const respuesta = await fetch(`${BASE_URL}/cliente/${clienteId}/visitas`)
   if (!respuesta.ok) {

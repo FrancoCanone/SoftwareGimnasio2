@@ -4,15 +4,10 @@ import { registrarAsistencia, obtenerVisitasDeCliente } from '../api/asistencias
 import { obtenerUltimoPagoCliente } from '../api/pagos'
 import { marcarIngresoActivo, marcarIngresoCerrado } from '../api/sistema'
 import { esTemporadaNavidad, LucesNavidad, NieveNavidad, BarraPapaNoel } from './Navidad'
+import { formatearFecha } from '../lib/fechas'
 import './Ingreso.css'
 
 const SEGUNDOS_CIERRE = 6
-
-function formatearFecha(fechaIso) {
-  if (!fechaIso) return '-'
-  const [anio, mes, dia] = fechaIso.split('-')
-  return `${dia}/${mes}/${anio}`
-}
 
 function Ingreso() {
   const [dni, setDni] = useState('')
@@ -201,7 +196,7 @@ function Ingreso() {
           : `CUOTA VENCIDA EL ${formatearFecha(ultimoPago.fechaVencimiento)}`,
       })
       iniciarCuentaRegresiva()
-    } catch (err) {
+    } catch {
       setResultado({
         permitido: false,
         nombre: '',

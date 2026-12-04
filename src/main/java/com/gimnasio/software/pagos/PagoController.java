@@ -33,33 +33,9 @@ public class PagoController {
         return pagoRepository.findAll();
     }
 
-    @GetMapping("/{id}")
-    public Pago buscarPorId(@PathVariable Long id) {
-        return pagoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Pago no encontrado"));
-    }
-
     @GetMapping("/cliente/{clienteId}")
     public List<Pago> listarPorCliente(@PathVariable Long clienteId) {
         return pagoRepository.findByClienteIdOrderByFechaPagoDesc(clienteId);
-    }
-
-    @GetMapping("/cliente/{clienteId}/estado")
-    public EstadoPagoResponse estadoCliente(@PathVariable Long clienteId) {
-        Pago ultimoPago = pagoRepository.findFirstByClienteIdOrderByFechaVencimientoDesc(clienteId)
-                .orElseThrow(() -> new RuntimeException("El cliente no tiene pagos registrados"));
-
-        LocalDate hoy = LocalDate.now();
-        String estado = !ultimoPago.getFechaVencimiento().isBefore(hoy) ? "ACTIVO" : "VENCIDO";
-
-        return new EstadoPagoResponse(
-                clienteId,
-                estado,
-                ultimoPago.getFechaPago(),
-                ultimoPago.getFechaVencimiento(),
-                ultimoPago.getPlan().getId(),
-                ultimoPago.getPlan().getNombre()
-        );
     }
 
     // Estado de la cuota de cada cliente que tiene al menos un pago (ACTIVO / VENCIDO).
@@ -84,11 +60,11 @@ public class PagoController {
                 .toList();
     }
 
-   @GetMapping("/vencidos")
-public List<Pago> listarVencidos() {
-    LocalDate hoy = LocalDate.now();
-    return pagoRepository.findCuotasVencidas(hoy, hoy.minusMonths(2));
-}
+    @GetMapping("/vencidos")
+    public List<Pago> listarVencidos() {
+        LocalDate hoy = LocalDate.now();
+        return pagoRepository.findCuotasVencidas(hoy, hoy.minusMonths(2));
+    }
 
     @PostMapping
     public Pago crear(@RequestBody PagoRequest request) {

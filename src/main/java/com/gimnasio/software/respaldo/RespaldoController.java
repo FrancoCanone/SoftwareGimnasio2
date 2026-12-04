@@ -1,6 +1,5 @@
 package com.gimnasio.software.respaldo;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gimnasio.software.asistencias.Asistencia;
 import com.gimnasio.software.asistencias.AsistenciaRepository;
 import com.gimnasio.software.clientes.Cliente;
@@ -15,7 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
+import tools.jackson.databind.json.JsonMapper;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.time.LocalDate;
@@ -33,20 +32,20 @@ public class RespaldoController {
     private final PlanRepository planRepository;
     private final PagoRepository pagoRepository;
     private final AsistenciaRepository asistenciaRepository;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final JsonMapper objectMapper;
 
     public RespaldoController(
         ClienteRepository clienteRepository,
         PlanRepository planRepository,
         PagoRepository pagoRepository,
-        AsistenciaRepository asistenciaRepository
-           
+        AsistenciaRepository asistenciaRepository,
+        JsonMapper objectMapper
     ) {
         this.clienteRepository = clienteRepository;
         this.planRepository = planRepository;
         this.pagoRepository = pagoRepository;
         this.asistenciaRepository = asistenciaRepository;
-        
+        this.objectMapper = objectMapper;
     }
 
     @GetMapping("/descargar")

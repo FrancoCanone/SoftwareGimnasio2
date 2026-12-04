@@ -1,47 +1,62 @@
-.confirm-overlay {
+/* Aviso flotante abajo a la derecha cuando hay una actualizacion lista para instalar */
+.aviso-actualizacion {
   position: fixed;
-  inset: 0;
-  background: rgba(14, 23, 18, 0.5);
-  backdrop-filter: blur(3px);
+  right: 24px;
+  bottom: 24px;
+  z-index: 300;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 12px 14px;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  animation: aviso-entrada 0.3s var(--ease);
+}
+
+.aviso-actualizacion-icono {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 250;
-  animation: confirm-fondo 0.2s ease-out;
+  font-weight: 700;
+  font-size: 18px;
 }
 
-.confirm-card {
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  padding: 26px;
-  max-width: 420px;
-  width: 90%;
-  box-shadow: var(--shadow-lg);
-  animation: confirm-entrada 0.25s var(--ease);
+.aviso-actualizacion-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
-.confirm-card p {
-  margin: 0 0 22px;
+.aviso-actualizacion-texto strong {
   font-size: 15px;
-  line-height: 1.5;
   color: var(--text);
 }
 
-.confirm-botones {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
+.aviso-actualizacion-texto span {
+  font-size: 13px;
+  color: var(--text-2);
 }
 
-@keyframes confirm-fondo {
-  from {
-    opacity: 0;
-  }
+/* El boton ocupa todo el ancho, debajo del icono y el texto */
+.aviso-actualizacion .aviso-actualizacion-boton {
+  grid-column: 1 / -1;
+  width: 100%;
 }
 
-@keyframes confirm-entrada {
+@keyframes aviso-entrada {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.98);
+    transform: translateY(16px);
   }
 }

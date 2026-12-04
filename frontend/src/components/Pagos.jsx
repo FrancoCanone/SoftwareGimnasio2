@@ -4,6 +4,7 @@ import { listarPlanesActivos } from '../api/planes'
 import { listarPagos, crearPago, obtenerUltimoPagoCliente } from '../api/pagos'
 import CampoFecha from './CampoFecha'
 import './Pagos.css'
+import { fechaHoyIso, formatearFecha } from '../lib/fechas'
 
 const ES_SOLO_NUMEROS = /^\d+$/
 
@@ -16,12 +17,6 @@ function sumarDias(fechaIso, dias) {
   const mesF = String(fecha.getMonth() + 1).padStart(2, '0')
   const diaF = String(fecha.getDate()).padStart(2, '0')
   return `${diaF}/${mesF}/${anioF}`
-}
-
-function formatearFecha(fechaIso) {
-  if (!fechaIso) return '-'
-  const [anio, mes, dia] = fechaIso.split('-')
-  return `${dia}/${mes}/${anio}`
 }
 
 function calcularFechaSugerida(diaReferencia) {
@@ -51,7 +46,7 @@ function Pagos() {
   const [planId, setPlanId] = useState('')
   const [monto, setMonto] = useState('')
   const [metodoPago, setMetodoPago] = useState('EFECTIVO')
-  const [fechaPago, setFechaPago] = useState(new Date().toISOString().slice(0, 10))
+  const [fechaPago, setFechaPago] = useState(fechaHoyIso())
   const [observaciones, setObservaciones] = useState('')
 
   const [error, setError] = useState('')
@@ -167,7 +162,7 @@ function Pagos() {
       setPlanId('')
       setMonto('')
       setObservaciones('')
-      setFechaPago(new Date().toISOString().slice(0, 10))
+      setFechaPago(fechaHoyIso())
       await cargarPagos()
     } catch (err) {
       setError(err.message)

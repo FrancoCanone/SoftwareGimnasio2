@@ -32,10 +32,6 @@
   border-left-color: var(--danger);
 }
 
-.toast-info {
-  border-left-color: var(--info);
-}
-
 @keyframes toast-entrada {
   from {
     opacity: 0;

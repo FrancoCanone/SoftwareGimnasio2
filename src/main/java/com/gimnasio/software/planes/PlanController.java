@@ -23,17 +23,6 @@ public class PlanController {
         return planRepository.findByActivoTrue();
     }
 
-    @GetMapping("/{id}")
-    public Plan buscarPorId(@PathVariable Long id) {
-        return planRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Plan no encontrado"));
-    }
-
-    @GetMapping("/buscar")
-    public List<Plan> buscar(@RequestParam String texto) {
-        return planRepository.findByNombreContainingIgnoreCase(texto);
-    }
-
     @PostMapping
     public Plan crear(@RequestBody Plan plan) {
         if (plan.getActivo() == null) {
